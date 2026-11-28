@@ -1,1 +1,15 @@
+.page-button {
+  display: inline-block;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  background: #1f2937;
+  color: white;
+  text-decoration: none;
+  border-radius: 0.5rem;
+}
+
+.page-button:hover,
+.page-button:focus-visible {
+  background: #374151;
+}
 
