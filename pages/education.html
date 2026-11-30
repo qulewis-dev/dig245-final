@@ -6,10 +6,89 @@
     <title>Education</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
   </head>
-  <body>
-    <main>
-      <h1>Education</h1>
-      <a class="page-button" href="about.html">Back to Main Page</a>
+  <body class="education-page">
+    <main class="education-sheet">
+      <h1>Degrees</h1>
+
+      <div class="degree-entry-section">
+        <div class="degree-entry-list">
+          <div class="degree-entry">
+            <textarea class="degree-text" aria-label="Degree" placeholder="Text"></textarea>
+            <select class="degree-dial" aria-label="Degree level">
+              <option value="none">None</option>
+              <option value="associate">Associate Degrees</option>
+              <option value="bachelors">Bachelor's Degrees</option>
+              <option value="masters">Master's Degrees</option>
+              <option value="doctoral">Doctoral &amp; First-Professional Degrees</option>
+            </select>
+          </div>
+        </div>
+        <div class="degree-entry-buttons">
+          <button class="degree-add" type="button" aria-label="Add degree">+</button>
+          <button class="degree-remove" type="button" aria-label="Remove degree">−</button>
+        </div>
+      </div>
+
+      <div class="education-form">
+        <label for="college">College / High School</label>
+        <textarea id="college" placeholder="Text"></textarea>
+
+        <label for="classes">Extracurricular / Hobby, extra classes, etc.</label>
+        <textarea id="classes" placeholder="Text"></textarea>
+      </div>
+
+      <a class="education-finish" href="about.html">FINISH</a>
     </main>
+
+
+    <script>
+      document.querySelectorAll('.degree-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          card.classList.toggle('is-selected');
+        });
+      });
+
+      const degreeList = document.querySelector('.degree-entry-list');
+      const degreeAdd = document.querySelector('.degree-add');
+      const degreeRemove = document.querySelector('.degree-remove');
+
+      degreeAdd.addEventListener('click', () => {
+        const entry = document.createElement('div');
+        entry.className = 'degree-entry';
+        entry.innerHTML = `
+          <textarea class="degree-text" aria-label="Degree" placeholder="Text"></textarea>
+          <select class="degree-dial" aria-label="Degree level">
+            <option value="none">None</option>
+            <option value="associate">Associate Degrees</option>
+            <option value="bachelors">Bachelor's Degrees</option>
+            <option value="masters">Master's Degrees</option>
+            <option value="doctoral">Doctoral &amp; First-Professional Degrees</option>
+          </select>
+        `;
+        degreeList.appendChild(entry);
+      });
+
+      degreeRemove.addEventListener('click', () => {
+        const entries = document.querySelectorAll('.degree-entry');
+        if (entries.length > 1) {
+          degreeList.removeChild(entries[entries.length - 1]);
+        }
+      });
+
+      const educationFinish = document.querySelector('.education-finish');
+
+      educationFinish.addEventListener('click', () => {
+        const degrees = Array.from(document.querySelectorAll('.degree-entry')).map((entry) => ({
+          text: entry.querySelector('.degree-text').value,
+          level: entry.querySelector('.degree-dial').value
+        }));
+
+        localStorage.setItem('educationAnswers', JSON.stringify({
+          degrees,
+          college: document.querySelector('#college').value,
+          extracurricular: document.querySelector('#classes').value
+        }));
+      });
+    </script>
   </body>
 </html>

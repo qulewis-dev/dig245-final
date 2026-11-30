@@ -3,13 +3,88 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Background</title>
+    <title>Work Experience</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
   </head>
-  <body>
-    <main>
-      <h1>Background</h1>
-      <a class="page-button" href="about.html">Back to Main Page</a>
+  <body class="experience-page">
+    <main class="experience-board">
+      <header class="experience-header">
+        <h1>Work Experience</h1>
+      </header>
+
+      <form class="experience-form" id="experience-form">
+        <div class="experience-grid">
+          <section class="experience-panel panel-top-left">
+            <label for="location">
+              <strong>Background 1</strong>
+              <span>(Location, race, optional)</span>
+            </label>
+            <label class="experience-slider" for="background-rating-1">
+              <span>What's your physical capabilites from 1 to 10?: <output for="background-rating-1">5</output>/10</span>
+              <input id="background-rating-1" name="backgroundRating1" type="range" min="1" max="10" value="5">
+            </label>
+            <textarea id="location" name="location" placeholder="Where did you grow up?"></textarea>
+          </section>
+
+          <section class="experience-panel panel-top-right">
+            <label for="work-history">
+              <strong>Background 2</strong>
+              <span>(Work history)</span>
+            </label>
+            <label class="experience-slider" for="background-rating-2">
+              <span>How is your hand control?: <output for="background-rating-2">5</output>/10</span>
+              <input id="background-rating-2" name="backgroundRating2" type="range" min="1" max="10" value="5">
+            </label>
+            <textarea id="work-history" name="workHistory" placeholder="Describe your work history..."></textarea>
+          </section>
+
+          <section class="experience-panel panel-bottom-left">
+            <label for="challenges">
+              <strong>Background 3</strong>
+              <span>(Any mental problems, labor problems, locations)</span>
+            </label>
+            <label class="experience-slider" for="background-rating-3">
+              <span>How while can you adapt to new things?: <output for="background-rating-3">5</output>/10</span>
+              <input id="background-rating-3" name="backgroundRating3" type="range" min="1" max="10" value="5">
+            </label>
+            <textarea id="challenges" name="challenges" placeholder="Add challenges you have overcome..."></textarea>
+          </section>
+
+          <section class="experience-panel panel-bottom-right">
+            <label for="prison">
+              <strong>Background 4</strong>
+              <span>(What are your physical limits?)</span>
+            </label>
+            <label class="experience-slider" for="background-rating-4">
+              <span>How do you feel when you have to talk?: <output for="background-rating-4">5</output>/10</span>
+              <input id="background-rating-4" name="backgroundRating4" type="range" min="1" max="10" value="5">
+            </label>
+            <textarea id="prison" name="prison" placeholder="Share any relevant details..."></textarea>
+          </section>
+        </div>
+
+        <button class="finish-button" type="submit">Finish</button>
+      </form>
     </main>
+
+  
+    <script>
+      // [AI-Assisted: MAI Code 2 Flash | 2026-11-30]
+      // Intent: Keep each 1-to-10 slider label in sync with its selected value.
+      document.querySelectorAll('.experience-slider input[type="range"]').forEach((slider) => {
+        const output = slider.closest('.experience-slider').querySelector('output');
+        slider.addEventListener('input', () => {
+          output.value = slider.value;
+          output.textContent = slider.value;
+        });
+      });
+
+      document.getElementById('experience-form').addEventListener('submit', function (event) {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        localStorage.setItem('workExperience', JSON.stringify(Object.fromEntries(formData.entries())));
+        window.location.href = 'about.html';
+      });
+    </script>
   </body>
 </html>

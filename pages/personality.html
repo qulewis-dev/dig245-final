@@ -6,10 +6,116 @@
     <title>Personality</title>
     <link rel="stylesheet" href="../assets/css/styles.css">
   </head>
-  <body>
-    <main>
-      <h1>Personality</h1>
-      <a class="page-button" href="about.html">Back to Main Page</a>
+  <body class="personality-page">
+    <main class="personality-layout">
+      <h1>Personality Quiz / Work Skills</h1>
+
+      <form id="personality-quiz" class="personality-quiz" aria-label="20-question job personality quiz">
+        <div id="personality-questions" class="personality-questions"></div>
+
+        <label class="personality-field personality-skills">
+          <span>Work skills</span>
+          <textarea id="work-skills" aria-label="Work skills" placeholder="List your strongest work skills"></textarea>
+        </label>
+
+        <section id="personality-result" class="personality-result" aria-live="polite" hidden>
+          <h2>Your Combined Work Personality</h2>
+          <p id="personality-summary"></p>
+        </section>
+
+        <button class="personality-finish personality-result-button" type="submit">FINISHED PERSONALITY</button>
+        <a class="personality-finish personality-about-link" href="about.html">FINISH</a>
+      </form>
+
+
+      <script>
+        const questions = [
+          ["I prefer a clear plan before starting a project.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I enjoy solving problems that have one correct answer.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I feel energized by meeting new people.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I am comfortable speaking in front of a group.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I like creating original designs or ideas.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I enjoy helping teammates improve their work.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I prefer working independently.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I pay close attention to details.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I adapt quickly when plans change.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I enjoy organizing tasks and schedules.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I make decisions confidently with limited information.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I prefer practical work over abstract ideas.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I enjoy analyzing data and patterns.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I stay calm during stressful situations.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I enjoy leading a team or project.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I am motivated by measurable goals.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I enjoy explaining ideas clearly to others.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I like improving systems or processes.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I enjoy hands-on or physical work.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]],
+          ["I prefer receiving feedback often.", ["Strongly agree", "Agree", "Disagree", "Strongly disagree"]]
+        ];
+
+        const quizContainer = document.querySelector('#personality-questions');
+
+        quizContainer.innerHTML = questions.map(([prompt, choices], index) => `
+          <fieldset class="personality-question">
+            <legend>${index + 1}. ${prompt}</legend>
+            <div class="personality-choices">
+              ${choices.map((choice, choiceIndex) => `
+                <label>
+                  <input type="radio" name="question-${index + 1}" value="${choiceIndex}" required>
+                  <span>${choice}</span>
+                </label>
+              `).join('')}
+            </div>
+          </fieldset>
+        `).join('');
+
+        document.querySelector('#personality-quiz').addEventListener('submit', (event) => {
+          event.preventDefault();
+
+          const formData = new FormData(event.currentTarget);
+          const scores = { planner: 0, people: 0, creator: 0, analyzer: 0, leader: 0, independent: 0 };
+
+          questions.forEach((_, index) => {
+            const answer = Number(formData.get(`question-${index + 1}`));
+            const agreement = 3 - answer;
+
+            if ([0, 7, 9, 13, 18].includes(index)) scores.planner += agreement;
+            if ([2, 3, 5, 14, 16, 19].includes(index)) scores.people += agreement;
+            if ([4, 11, 17].includes(index)) scores.creator += agreement;
+            if ([1, 7, 12, 17].includes(index)) scores.analyzer += agreement;
+            if ([10, 14, 15].includes(index)) scores.leader += agreement;
+            if ([6, 7, 13].includes(index)) scores.independent += agreement;
+          });
+
+          const strongest = Object.entries(scores).sort((a, b) => b[1] - a[1])[0][0];
+          const labels = {
+            planner: 'organized planner',
+            people: 'people-focused collaborator',
+            creator: 'creative problem-solver',
+            analyzer: 'detail-oriented analyst',
+            leader: 'confident leader',
+            independent: 'independent self-starter'
+          };
+
+          const workSkills = document.querySelector('#work-skills').value.trim();
+          const summary = `Your combined results suggest you are a ${labels[strongest]}.` +
+            (workSkills ? ` Your strongest listed work skills are: ${workSkills}.` : '');
+
+          const personalityAnswers = {};
+          questions.forEach((_, index) => {
+            personalityAnswers[`question-${index + 1}`] = formData.get(`question-${index + 1}`);
+          });
+
+          localStorage.setItem('personalityAnswers', JSON.stringify({
+            answers: personalityAnswers,
+            workSkills,
+            summary
+          }));
+
+          document.querySelector('#personality-summary').textContent = summary;
+          document.querySelector('#personality-result').hidden = false;
+          document.querySelector('#personality-result').scrollIntoView({ behavior: 'smooth' });
+        });
+      </script>
     </main>
   </body>
 </html>
