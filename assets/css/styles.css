@@ -866,3 +866,26 @@
   }
 }
 
+/* [AI-Generated: MAI Code 2 Flash | 2026-12-07] */
+/* Intent: Style the D&D ability number boxes and keep labels and values centered. */
+.dnd-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.dnd-stat-input {
+  width: 4.5rem;
+  max-width: 80%;
+  box-sizing: border-box;
+  border: 1px solid #777;
+  border-radius: 4px;
+  background: #fff;
+  color: #111;
+  text-align: center;
+  font: 700 clamp(12px, 1.5vw, 16px) Arial, sans-serif;
+}
+
