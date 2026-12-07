@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Character Sheet</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+  </head>
+  <body class="dnd-page">
+
+    <main class="dnd-sheet" aria-label="Dungeons and Dragons style character sheet">
+      <textarea class="dnd-box dnd-name" aria-label="Player name" placeholder="PLAYER NAME"></textarea>
+      <textarea class="dnd-box dnd-title" aria-label="Character title" placeholder="Character title"></textarea>
+
+      <textarea class="dnd-box dnd-class" aria-label="Class and level" placeholder="CLASS &amp; LEVEL"></textarea>
+      <textarea class="dnd-box dnd-race" aria-label="Race" placeholder="RACE"></textarea>
+      <textarea class="dnd-box dnd-alignment" aria-label="Alignment" placeholder="ALIGNMENT"></textarea>
+      <img class="dnd-box dnd-player" src="../assets/img/dungeons-and-dragons.jpg" alt="Dungeons and Dragons artwork">
+
+      <textarea class="dnd-box dnd-strength" aria-label="Strength" placeholder="STRENGTH&#10;10 (+0)"></textarea>
+      <textarea class="dnd-box dnd-dexterity" aria-label="Dexterity" placeholder="DEXTERITY&#10;10 (+0)"></textarea>
+      <textarea class="dnd-box dnd-constitution" aria-label="Constitution" placeholder="CONSTITUTION&#10;10 (+0)"></textarea>
+      <textarea class="dnd-box dnd-intelligence" aria-label="Intelligence" placeholder="INTELLIGENCE&#10;10 (+0)"></textarea>
+      <textarea class="dnd-box dnd-wisdom" aria-label="Wisdom" placeholder="WISDOM&#10;10 (+0)"></textarea>
+      <textarea class="dnd-box dnd-charisma" aria-label="Charisma" placeholder="CHARISMA&#10;10 (+0)"></textarea>
+
+      <textarea class="dnd-box dnd-life" aria-label="Life and work experience" placeholder="HIT POINTS / LIFE EXPERIENCE"></textarea>
+      <textarea class="dnd-box dnd-armor" aria-label="Armor class" placeholder="ARMOR CLASS&#10;SKILLS &amp; DEFENSES"></textarea>
+      <textarea class="dnd-box dnd-skills" aria-label="Skills" placeholder="SKILLS"></textarea>
+
+      <textarea class="dnd-box dnd-attacks" aria-label="Attacks and achievements" placeholder="ACHIEVEMENTS"></textarea>
+      <textarea class="dnd-box dnd-features" aria-label="Features and traits" placeholder="FEATURES &amp; TRAITS"></textarea>
+      <textarea class="dnd-box dnd-saving" aria-label="Saving throws" placeholder="SAVING THROWS"></textarea>
+      <textarea class="dnd-box dnd-equipment" aria-label="Equipment and tools" placeholder="EQUIPMENT &amp; TOOLS"></textarea>
+
+      <textarea class="dnd-box dnd-passive" aria-label="Passive perception" placeholder="PASSIVE PERCEPTION"></textarea>
+      <textarea class="dnd-box dnd-joke" aria-label="Fun fact" placeholder="FUN FACT"></textarea>
+
+      <a class="dnd-back" href="about.html">BACK</a>
+      <button class="dnd-reset" type="button" id="dnd-reset">RESET SHEET</button>
+      <a class="dnd-summary" href="summary.html">VIEW SUMMARY</a>
+    </main>
+
+
+    <script>
+      const sheet = document.querySelector('.dnd-sheet');
+      const fields = Array.from(sheet.querySelectorAll('textarea'));
+
+      const savedData = {
+        background: JSON.parse(localStorage.getItem('workExperience') || '{}'),
+        education: JSON.parse(localStorage.getItem('educationAnswers') || '{}'),
+        personality: JSON.parse(localStorage.getItem('personalityAnswers') || '{}')
+      };
+
+      const rawData = {
+        location: savedData.background.location || '',
+        workHistory: savedData.background.workHistory || '',
+        challenges: savedData.background.challenges || '',
+        physicalLimits: savedData.background.prison || '',
+        degrees: (savedData.education.degrees || []).map((degree) =>
+          [degree.text, degree.level !== 'none' ? degree.level : ''].filter(Boolean).join(' - ')
+        ).filter(Boolean).join('\n'),
+        college: savedData.education.college || '',
+        highSchool: savedData.education.highSchool || '',
+        extracurricular: savedData.education.extracurricular || '',
+        workSkills: savedData.personality.workSkills || '',
+        personalitySummary: savedData.personality.summary || ''
+      };
+
+      const fieldData = {
+        '.dnd-race': rawData.location,
+        '.dnd-life': rawData.workHistory,
+        '.dnd-skills': rawData.workSkills,
+        '.dnd-attacks': rawData.degrees,
+        '.dnd-features': rawData.personalitySummary,
+        '.dnd-equipment': [rawData.college, rawData.highSchool, rawData.extracurricular].filter(Boolean).join('\n'),
+        '.dnd-opening': rawData.physicalLimits,
+        '.dnd-bond': rawData.challenges,
+        '.dnd-joke': rawData.location
+      };
+
+      fields.forEach((field, index) => {
+        const savedField = localStorage.getItem(`dnd-sheet-${index}`);
+
+        if (savedField) {
+          field.value = savedField;
+        } else {
+          const matchingData = Object.entries(fieldData).find(([selector]) =>
+            field.matches(selector)
+          );
+          if (matchingData) field.value = matchingData[1];
+        }
+
+        field.addEventListener('input', () => {
+          localStorage.setItem(`dnd-sheet-${index}`, field.value);
+        });
+      });
+
+      // [AI-Assisted: MAI Code 2 Flash | 2026-12-04]
+      // Intent: Reset custom edits while restoring answers imported from the saved pages.
+      document.querySelector('#dnd-reset').addEventListener('click', () => {
+        fields.forEach((field, index) => {
+          localStorage.removeItem(`dnd-sheet-${index}`);
+          const matchingData = Object.entries(fieldData).find(([selector]) =>
+            field.matches(selector)
+          );
+          field.value = matchingData ? matchingData[1] : '';
+        });
+      });
+    </script>
+  </body>
+</html>

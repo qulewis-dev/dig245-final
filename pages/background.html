@@ -77,12 +77,40 @@
         });
       });
 
-      document.getElementById('experience-form').addEventListener('submit', function (event) {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
+      const experienceForm = document.getElementById('experience-form');
+
+      function saveBackgroundAnswers() {
+        const formData = new FormData(experienceForm);
         localStorage.setItem('workExperience', JSON.stringify(Object.fromEntries(formData.entries())));
+      }
+
+      function restoreBackgroundAnswers() {
+        const saved = JSON.parse(localStorage.getItem('workExperience') || '{}');
+
+        for (const [name, value] of Object.entries(saved)) {
+          const field = experienceForm.elements[name];
+          if (!field) continue;
+
+          field.value = value;
+          if (field.type === 'range') {
+            const output = field.closest('.experience-slider').querySelector('output');
+            output.value = value;
+            output.textContent = value;
+          }
+        }
+      }
+
+      restoreBackgroundAnswers();
+      experienceForm.addEventListener('input', saveBackgroundAnswers);
+      experienceForm.addEventListener('change', saveBackgroundAnswers);
+
+      experienceForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        saveBackgroundAnswers();
         window.location.href = 'about.html';
       });
+
+      window.addEventListener('beforeunload', saveBackgroundAnswers);
     </script>
   </body>
 </html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Resume Summary</title>
+    <link rel="stylesheet" href="../assets/css/styles.css">
+  </head>
+  <!-- [AI-Generated: MAI Code 2 Flash | 2026-12-04] -->
+  <!-- Intent: Present all saved resume quiz answers in one summary page. -->
+  <body class="summary-page">
+    <main class="summary-layout">
+      <h1>Resume Summary</h1>
+
+      <section class="summary-card">
+        <h2>Work Experience / Background</h2>
+        <dl>
+          <dt>Location / Background</dt>
+          <dd id="summary-location">Not answered yet</dd>
+          <dt>Work History</dt>
+          <dd id="summary-work-history">Not answered yet</dd>
+          <dt>Challenges</dt>
+          <dd id="summary-challenges">Not answered yet</dd>
+          <dt>Physical Limits</dt>
+          <dd id="summary-limits">Not answered yet</dd>
+        </dl>
+      </section>
+
+      <section class="summary-card">
+        <h2>Education</h2>
+        <dl>
+          <dt>Degrees</dt>
+          <dd id="summary-degrees">Not answered yet</dd>
+          <dt>College</dt>
+          <dd id="summary-college">Not answered yet</dd>
+          <dt>High School</dt>
+          <dd id="summary-high-school">Not answered yet</dd>
+          <dt>Extracurriculars</dt>
+          <dd id="summary-extracurricular">Not answered yet</dd>
+        </dl>
+      </section>
+
+      <section class="summary-card">
+        <h2>Personality / Work Skills</h2>
+        <dl>
+          <dt>Work Skills</dt>
+          <dd id="summary-skills">Not answered yet</dd>
+          <dt>Personality Result</dt>
+          <dd id="summary-personality">Not answered yet</dd>
+        </dl>
+      </section>
+
+      <section class="summary-card">
+        <h2>Character Sheet</h2>
+        <dl>
+          <dt>Player Name</dt>
+          <dd id="summary-player">Not entered yet</dd>
+          <dt>Character Title</dt>
+          <dd id="summary-title">Not entered yet</dd>
+          <dt>Class / Level</dt>
+          <dd id="summary-class">Not entered yet</dd>
+          <dt>Custom Achievements</dt>
+          <dd id="summary-achievements">Not entered yet</dd>
+        </dl>
+      </section>
+
+      <nav class="summary-actions" aria-label="Summary actions">
+        <a class="page-button" href="dnd.html">Back to Character Sheet</a>
+        <a class="page-button" href="about.html">Main Page</a>
+        <button class="page-button" id="clear-summary" type="button">Clear Saved Answers</button>
+      </nav>
+    </main>
+
+    <script>
+      const background = JSON.parse(localStorage.getItem('workExperience') || '{}');
+      const education = JSON.parse(localStorage.getItem('educationAnswers') || '{}');
+      const personality = JSON.parse(localStorage.getItem('personalityAnswers') || '{}');
+
+      const setText = (id, value, fallback = 'Not answered yet') => {
+        document.querySelector(`#${id}`).textContent = value || fallback;
+      };
+
+      setText('summary-location', background.location);
+      setText('summary-work-history', background.workHistory);
+      setText('summary-challenges', background.challenges);
+      setText('summary-limits', background.prison);
+
+      const degreeLevels = {
+        none: '',
+        associate: 'Associate',
+        bachelors: "Bachelor's",
+        masters: "Master's",
+        doctoral: 'Doctoral / First-Professional'
+      };
+
+      const degreeText = (education.degrees || [])
+        .map((degree) => [degree.text, degreeLevels[degree.level]].filter(Boolean).join(' - '))
+        .filter(Boolean)
+        .join('\n');
+
+      setText('summary-degrees', degreeText);
+      setText('summary-college', education.college);
+      setText('summary-high-school', education.highSchool);
+      setText('summary-extracurricular', education.extracurricular);
+      setText('summary-skills', personality.workSkills);
+      setText('summary-personality', personality.summary);
+
+      const dndValues = {
+        player: localStorage.getItem('dnd-sheet-0'),
+        title: localStorage.getItem('dnd-sheet-1'),
+        class: localStorage.getItem('dnd-sheet-2'),
+        achievements: localStorage.getItem('dnd-sheet-14')
+      };
+
+      setText('summary-player', dndValues.player, 'Not entered yet');
+      setText('summary-title', dndValues.title, 'Not entered yet');
+      setText('summary-class', dndValues.class, 'Not entered yet');
+      setText('summary-achievements', dndValues.achievements, 'Not entered yet');
+
+      // [AI-Generated: MAI Code 2 Flash | 2026-12-04]
+      // Intent: Clear all resume and character-sheet data when the user requests a reset.
+      document.querySelector('#clear-summary').addEventListener('click', () => {
+        localStorage.removeItem('workExperience');
+        localStorage.removeItem('educationAnswers');
+        localStorage.removeItem('personalityAnswers');
+
+        for (let index = 0; index < 17; index += 1) {
+          localStorage.removeItem(`dnd-sheet-${index}`);
+        }
+
+        window.location.reload();
+      });
+    </script>
+  </body>
+</html>

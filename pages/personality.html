@@ -115,6 +115,44 @@
           document.querySelector('#personality-result').hidden = false;
           document.querySelector('#personality-result').scrollIntoView({ behavior: 'smooth' });
         });
+
+        const personalityQuiz = document.querySelector('#personality-quiz');
+
+        function savePersonalityAnswers() {
+          const formData = new FormData(personalityQuiz);
+          const answers = {};
+
+          for (const [name, value] of formData.entries()) {
+            answers[name] = value;
+          }
+
+          localStorage.setItem('personalityAnswers', JSON.stringify({
+            answers,
+            workSkills: document.querySelector('#work-skills').value,
+            summary: document.querySelector('#personality-summary').textContent
+          }));
+        }
+
+        function restorePersonalityAnswers() {
+          const saved = JSON.parse(localStorage.getItem('personalityAnswers') || '{}');
+
+          document.querySelector('#work-skills').value = saved.workSkills || '';
+
+          for (const [name, value] of Object.entries(saved.answers || {})) {
+            const radio = personalityQuiz.querySelector(`input[name="${name}"][value="${value}"]`);
+            if (radio) radio.checked = true;
+          }
+
+          if (saved.summary) {
+            document.querySelector('#personality-summary').textContent = saved.summary;
+            document.querySelector('#personality-result').hidden = false;
+          }
+        }
+
+        restorePersonalityAnswers();
+        personalityQuiz.addEventListener('input', savePersonalityAnswers);
+        personalityQuiz.addEventListener('change', savePersonalityAnswers);
+        window.addEventListener('beforeunload', savePersonalityAnswers);
       </script>
     </main>
   </body>

@@ -30,8 +30,11 @@
       </div>
 
       <div class="education-form">
-        <label for="college">College / High School</label>
-        <textarea id="college" placeholder="Text"></textarea>
+        <label for="high-school">High School</label>
+        <textarea id="high-school" placeholder="High School"></textarea>
+
+        <label for="college">College</label>
+        <textarea id="college" placeholder="College"></textarea>
 
         <label for="classes">Extracurricular / Hobby, extra classes, etc.</label>
         <textarea id="classes" placeholder="Text"></textarea>
@@ -77,7 +80,7 @@
 
       const educationFinish = document.querySelector('.education-finish');
 
-      educationFinish.addEventListener('click', () => {
+      function saveEducationAnswers() {
         const degrees = Array.from(document.querySelectorAll('.degree-entry')).map((entry) => ({
           text: entry.querySelector('.degree-text').value,
           level: entry.querySelector('.degree-dial').value
@@ -86,9 +89,37 @@
         localStorage.setItem('educationAnswers', JSON.stringify({
           degrees,
           college: document.querySelector('#college').value,
+          highSchool: document.querySelector('#high-school').value,
           extracurricular: document.querySelector('#classes').value
         }));
-      });
+      }
+
+      function restoreEducationAnswers() {
+        const saved = JSON.parse(localStorage.getItem('educationAnswers') || '{}');
+
+        document.querySelector('#college').value = saved.college || '';
+        document.querySelector('#high-school').value = saved.highSchool || '';
+        document.querySelector('#classes').value = saved.extracurricular || '';
+
+        if (!saved.degrees || !saved.degrees.length) return;
+
+        saved.degrees.forEach((degree, index) => {
+          if (index > 0) degreeAdd.click();
+          const entry = document.querySelectorAll('.degree-entry')[index];
+          if (!entry) return;
+          entry.querySelector('.degree-text').value = degree.text || '';
+          entry.querySelector('.degree-dial').value = degree.level || 'none';
+        });
+      }
+
+      restoreEducationAnswers();
+      document.querySelector('.education-sheet').addEventListener('input', saveEducationAnswers);
+      document.querySelector('.education-sheet').addEventListener('change', saveEducationAnswers);
+
+      educationFinish.addEventListener('click', saveEducationAnswers);
+      degreeAdd.addEventListener('click', saveEducationAnswers);
+      degreeRemove.addEventListener('click', saveEducationAnswers);
+      window.addEventListener('beforeunload', saveEducationAnswers);
     </script>
   </body>
 </html>
