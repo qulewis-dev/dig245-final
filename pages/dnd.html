@@ -17,31 +17,31 @@
       <textarea class="dnd-box dnd-alignment" aria-label="Alignment" placeholder="ALIGNMENT"></textarea>
       <img class="dnd-box dnd-player" src="../assets/img/dungeons-and-dragons.jpg" alt="Dungeons and Dragons artwork">
 
-      <!-- [AI-Generated: MAI Code 2 Flash | 2026-12-07] -->
-      <!-- Intent: Replace the six ability text areas with number inputs ranging from 1 to 20. -->
+      <!-- [AI-Assisted: MAI Code 2 Flash | 2026-12-14] -->
+      <!-- Intent: Set the D&D ability inputs to a minimum of 10 and preserve degree information. -->
       <label class="dnd-box dnd-strength dnd-stat">
         <span>STRENGTH</span>
-        <input class="dnd-stat-input" type="number" min="1" max="20" value="10" aria-label="Strength">
+        <input class="dnd-stat-input" type="number" min="10" max="20" value="10" aria-label="Strength">
       </label>
       <label class="dnd-box dnd-dexterity dnd-stat">
         <span>DEXTERITY</span>
-        <input class="dnd-stat-input" type="number" min="1" max="20" value="10" aria-label="Dexterity">
+        <input class="dnd-stat-input" type="number" min="10" max="20" value="10" aria-label="Dexterity">
       </label>
       <label class="dnd-box dnd-constitution dnd-stat">
         <span>CONSTITUTION</span>
-        <input class="dnd-stat-input" type="number" min="1" max="20" value="10" aria-label="Constitution">
+        <input class="dnd-stat-input" type="number" min="10" max="20" value="10" aria-label="Constitution">
       </label>
       <label class="dnd-box dnd-intelligence dnd-stat">
         <span>INTELLIGENCE</span>
-        <input class="dnd-stat-input" type="number" min="1" max="20" value="10" aria-label="Intelligence">
+        <input class="dnd-stat-input" type="number" min="10" max="20" value="10" aria-label="Intelligence">
       </label>
       <label class="dnd-box dnd-wisdom dnd-stat">
         <span>WISDOM</span>
-        <input class="dnd-stat-input" type="number" min="1" max="20" value="10" aria-label="Wisdom">
+        <input class="dnd-stat-input" type="number" min="10" max="20" value="10" aria-label="Wisdom">
       </label>
       <label class="dnd-box dnd-charisma dnd-stat">
         <span>CHARISMA</span>
-        <input class="dnd-stat-input" type="number" min="1" max="20" value="10" aria-label="Charisma">
+        <input class="dnd-stat-input" type="number" min="10" max="20" value="10" aria-label="Charisma">
       </label>
 
       <textarea class="dnd-box dnd-life" aria-label="Life and work experience" placeholder="HIT POINTS / LIFE EXPERIENCE"></textarea>
@@ -70,34 +70,43 @@
         personality: JSON.parse(localStorage.getItem('personalityAnswers') || '{}')
       };
 
-      // [AI-Assisted: MAI Code 2 Flash | 2026-12-07]
-      // Intent: Import background ratings and the highest degree level into the D&D ability fields.
+      // [AI-Assisted: MAI Code 2 Flash | 2026-12-14]
+      // Intent: Import degree information and keep every D&D ability score at a minimum of 10.
       const degreeLevelScores = {
-        none: 2,
-        associate: 4,
-        bachelors: 6,
-        masters: 8,
-        doctoral: 10
+        none: 10,
+        associate: 12,
+        bachelors: 14,
+        masters: 16,
+        doctoral: 18
+      };
+
+      const degreeLevelLabels = {
+        none: 'None',
+        associate: 'Associate Degree',
+        bachelors: "Bachelor's Degree",
+        masters: "Master's Degree",
+        doctoral: 'Doctoral / First-Professional Degree'
       };
 
       const degrees = savedData.education.degrees || [];
       const intelligence = degrees.length
-        ? Math.max(...degrees.map((degree) => degreeLevelScores[degree.level] || 2))
-        : 2;
+        ? Math.max(10, ...degrees.map((degree) => degreeLevelScores[degree.level] || 10))
+        : 10;
 
       const rawData = {
         location: savedData.background.location || '',
         workHistory: savedData.background.workHistory || '',
         challenges: savedData.background.challenges || '',
         physicalLimits: savedData.background.prison || '',
-        physicalCapabilities: savedData.background.backgroundRating1 || '10',
-        handControl: savedData.background.backgroundRating2 || '10',
-        adaptability: savedData.background.backgroundRating3 || '10',
-        communicationComfort: savedData.background.backgroundRating4 || '10',
+        physicalCapabilities: Math.max(10, Number(savedData.background.backgroundRating1) || 10),
+        handControl: Math.max(10, Number(savedData.background.backgroundRating2) || 10),
+        adaptability: Math.max(10, Number(savedData.background.backgroundRating3) || 10),
+        communicationComfort: Math.max(10, Number(savedData.background.backgroundRating4) || 10),
         intelligence,
-        degrees: (savedData.education.degrees || []).map((degree) =>
-          [degree.text, degree.level !== 'none' ? degree.level : ''].filter(Boolean).join(' - ')
-        ).filter(Boolean).join('\n'),
+        degrees: degrees.map((degree) => {
+          const parts = [degree.text, degreeLevelLabels[degree.level] || ''];
+          return parts.filter(Boolean).join(' - ');
+        }).filter(Boolean).join('\n'),
         college: savedData.education.college || '',
         highSchool: savedData.education.highSchool || '',
         extracurricular: savedData.education.extracurricular || '',
@@ -126,21 +135,30 @@
         const savedField = localStorage.getItem(`dnd-sheet-${index}`);
 
         if (savedField) {
-          field.value = savedField;
+          field.value = field.matches('input[type="number"]')
+            ? Math.max(10, Math.min(20, Number(savedField) || 10))
+            : savedField;
         } else {
           const matchingData = Object.entries(fieldData).find(([selector]) =>
             field.matches(selector)
           );
-          if (matchingData) field.value = matchingData[1];
+          if (matchingData) {
+            field.value = field.matches('input[type="number"]')
+              ? Math.max(10, Math.min(20, Number(matchingData[1]) || 10))
+              : matchingData[1];
+          }
         }
 
         field.addEventListener('input', () => {
+          if (field.matches('input[type="number"]')) {
+            field.value = Math.max(10, Math.min(20, Number(field.value) || 10));
+          }
           localStorage.setItem(`dnd-sheet-${index}`, field.value);
         });
       });
 
-      // [AI-Assisted: MAI Code 2 Flash | 2026-12-04]
-      // Intent: Reset custom edits while restoring answers imported from the saved pages.
+      // [AI-Assisted: MAI Code 2 Flash | 2026-12-14]
+      // Intent: Reset custom edits while restoring imported answers and maintaining the 10-point minimum.
       document.querySelector('#dnd-reset').addEventListener('click', () => {
         fields.forEach((field, index) => {
           localStorage.removeItem(`dnd-sheet-${index}`);
@@ -148,7 +166,8 @@
             field.matches(selector)
           );
           if (field.matches('input[type="number"]')) {
-            field.value = matchingData ? matchingData[1] : '10';
+            const resetValue = matchingData ? Number(matchingData[1]) : 10;
+            field.value = Math.max(10, Math.min(20, resetValue || 10));
           } else {
             field.value = matchingData ? matchingData[1] : '';
           }
